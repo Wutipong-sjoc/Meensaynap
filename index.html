@@ -1,12 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Cloud App</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101319">
+  <title>Meensaynap | Wedding Photography Manager</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-    <h1>My Cloud App</h1>
-    <p>Hello! This is my first cloud application.</p>
-</body>
-</html>
+  <header class="topbar"><div><h1>📸 Meensaynap</h1><p>Wedding Photography · Booking · Payment · Editing</p></div><div id="accountBar" class="account-bar" hidden><span id="accountLabel"></span><button id="logoutBtn" class="btn ghost">ออกจากระบบ</button></div></header>
+
+  <main class="page">
+    <section id="authScreen" class="auth-layout">
+      <div class="auth-brand"><div class="brand-mark">M</div><h2>Meensaynap Studio</h2><p>จัดการงานถ่ายภาพ ตารางจอง และการชำระเงินในที่เดียว</p></div>
+      <div class="panel auth-panel">
+        <div class="auth-tabs"><button id="loginTab" class="tab active">เข้าสู่ระบบ</button><button id="registerTab" class="tab">สมัครสมาชิก</button></div>
+        <form id="loginForm" class="stack">
+          <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required></label>
+          <label>รหัสผ่าน<input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required></label>
+          <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+          <button id="forgotBtn" class="text-button" type="button">ลืมรหัสผ่าน?</button>
+        </form>
+        <form id="registerForm" class="stack" hidden>
+          <label>ชื่อที่แสดง<input id="registerName" type="text" maxlength="80" required></label>
+          <label>อีเมล<input id="registerEmail" type="email" autocomplete="email" required></label>
+          <label>รหัสผ่าน (อย่างน้อย 6 ตัว)<input id="registerPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+          <label>ยืนยันรหัสผ่าน<input id="registerConfirm" type="password" autocomplete="new-password" minlength="6" required></label>
+          <button class="btn primary" type="submit">สมัครสมาชิก</button>
+          <p class="hint">บัญชีใหม่จะมีสถานะรออนุมัติ ผู้ดูแลระบบต้องเปิดใช้งานก่อนจึงจะเข้าถึงข้อมูลงานได้</p>
+        </form>
+        <div id="authMessage" class="message" role="status"></div>
+      </div>
+    </section>
+
+    <section id="pendingScreen" class="panel pending-panel" hidden>
+      <div class="pending-icon">⌛</div><h2>บัญชีของคุณกำลังรอการอนุมัติ</h2>
+      <p>สมัครสมาชิกสำเร็จแล้ว แต่ผู้ดูแลระบบยังไม่ได้เปิดใช้งานบัญชี</p>
+      <p class="muted">เมื่อ ADMIN อนุมัติแล้ว ให้กดตรวจสอบสถานะอีกครั้ง หรือออกจากระบบแล้วเข้าสู่ระบบใหม่</p>
+      <div class="actions"><button id="refreshApprovalBtn" class="btn primary">ตรวจสอบสถานะ</button><button id="pendingLogoutBtn" class="btn ghost">ออกจากระบบ</button></div>
+    </section>
+
+    <section id="appScreen" hidden>
+      <div class="welcome-row"><div><h2 id="welcomeTitle">ภาพรวมงาน</h2><p id="roleLabel" class="muted"></p></div><div id="syncState" class="sync-state">กำลังเชื่อมต่อ…</div></div>
+      <section class="stats-grid">
+        <article class="stat"><span>งานทั้งหมด</span><strong id="count">0</strong></article>
+        <article class="stat"><span>รายได้ตามราคางาน</span><strong id="expected">฿0</strong></article>
+        <article class="stat"><span>รับเงินแล้ว</span><strong id="received">฿0</strong></article>
+        <article class="stat"><span>ยอดค้างรับ</span><strong id="outstanding">฿0</strong></article>
+      </section>
+      <nav class="main-tabs"><button id="jobsTab" class="tab active">งานและปฏิทิน</button><button id="studioTab" class="tab">ตั้งค่าร้าน</button><button id="usersTab" class="tab" hidden>จัดการผู้ใช้</button></nav>
+
+      <section id="jobsPanel">
+        <div class="toolbar"><button id="addJobBtn" class="btn primary">＋ เพิ่มงานใหม่</button><input id="search" type="search" placeholder="ค้นหาชื่อ / สถานที่…"><select id="statusFilter"><option value="">สถานะงาน: ทั้งหมด</option><option value="inquiry">สอบถาม / จอง</option><option value="deposit">มัดจำแล้ว</option><option value="paid">จ่ายครบแล้ว</option><option value="free">ถ่ายฟรี</option></select><select id="editFilter"><option value="">การแต่งรูป: ทั้งหมด</option><option value="pending">รอแต่งรูป</option><option value="editing">กำลังแต่งรูป</option><option value="delivered">ส่งงานแล้ว</option></select><select id="sort"><option value="date">เรียงตามวันงาน</option><option value="created">เพิ่มล่าสุด</option></select><span class="spacer"></span><button id="backupBtn" class="btn ghost">⇩ Backup</button><button id="importBtn" class="btn ghost">⇧ Import</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+        <div class="view-tabs"><button id="calendarTab" class="tab active">📅 ปฏิทิน</button><button id="listTab" class="tab">▦ การ์ด</button></div>
+        <div id="calendarView"></div><div id="listView" class="cards" hidden></div>
+      </section>
+
+      <section id="studioPanel" hidden><div class="panel form-panel"><h3>⚙ ตั้งค่าร้าน / ช่างภาพ</h3><form id="studioForm" class="form-grid"><label>ชื่อร้าน / ช่างภาพ<input id="studioName"></label><label>คำโปรย<input id="tagline"></label><label>เบอร์โทร<input id="phone"></label><label>Line / IG<input id="contact"></label><label class="full">เงื่อนไขการจอง (ขึ้นบรรทัดใหม่ = 1 ข้อ)<textarea id="terms" rows="7"></textarea></label><div class="full actions"><button class="btn primary" type="submit">บันทึกการตั้งค่า</button></div></form></div></section>
+
+      <section id="usersPanel" hidden><div class="panel"><div class="section-heading"><div><h3>จัดการผู้ใช้</h3><p class="muted">อนุมัติบัญชีและกำหนดระดับสิทธิ์</p></div><button id="reloadUsersBtn" class="btn ghost">รีเฟรช</button></div><div class="table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>Role</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="usersTable"></tbody></table></div><p class="hint">ผู้สมัครใหม่จะถูกสร้างเป็น role=user และ active=false เสมอ การเปลี่ยน role/active ทำได้โดย ADMIN เท่านั้น</p></div></section>
+    </section>
+  </main>
+
+  <dialog id="jobDialog" class="dialog"><form id="jobForm" method="dialog"><div class="dialog-head"><h3 id="jobDialogTitle">เพิ่มงานใหม่</h3><button type="button" class="icon-btn" data-close="jobDialog">✕</button></div><input id="jobId" type="hidden"><div class="form-grid">
+    <label class="full">ชื่องาน / คู่บ่าวสาว *<input id="jobName" required maxlength="160"></label><label>วันงาน *<input id="jobDate" type="date" required></label><label>สถานที่<input id="jobLocation"></label><label>เวลาเริ่ม<input id="jobStart" type="time"></label><label>เวลาสิ้นสุด<input id="jobEnd" type="time"></label><label>จำนวนชั่วโมง<input id="jobHours" type="number" min="0" step="0.5"></label><label>เวลาเดิม / ช่วงเวลา<input id="jobLegacyTime" placeholder="เช้า / บ่าย / เย็น / Fullday"></label>
+    <label class="full">แพ็กเกจ<select id="jobPackage"><option value="">— ไม่ระบุ —</option><option>PACKAGE 01 - Candid Photographer</option><option>PACKAGE 02 - Small Team Photographer</option><option>PACKAGE 03 - Full Team Photographer</option></select></label><label class="full">รายละเอียดแพ็กเกจ / คอมเมนต์<textarea id="jobPackageNote" rows="2"></textarea></label>
+    <div class="full divider-label">การเงิน</div><label class="check full"><input id="jobFree" type="checkbox"> 🎁 ถ่ายฟรี (ไม่คิดค่าใช้จ่าย)</label><label>ราคามัดจำ (บาท)<input id="jobDeposit" type="number" min="0"></label><label>ราคาเต็ม (บาท)<input id="jobFull" type="number" min="0"></label><label class="check"><input id="jobDepositPaid" type="checkbox"> รับเงินมัดจำแล้ว</label><label class="check"><input id="jobFullPaid" type="checkbox"> ชำระครบแล้ว</label>
+    <div class="full divider-label">การแต่งรูป</div><label>สถานะ<select id="jobEdit"><option value="pending">รอแต่งรูป</option><option value="editing">กำลังแต่งรูป</option><option value="delivered">ส่งงานแล้ว</option></select></label><label>กำหนดส่งรูป<input id="jobDeadline" type="date"></label><label class="full">โน้ต<textarea id="jobNotes" rows="3"></textarea></label>
+  </div><div class="dialog-actions"><button type="button" class="btn ghost" data-close="jobDialog">ยกเลิก</button><button type="submit" class="btn primary">บันทึกงาน</button></div></form></dialog>
+
+  <dialog id="docDialog" class="dialog doc-dialog"><div class="dialog-actions no-print"><button id="printDocBtn" class="btn primary">พิมพ์ / บันทึก PDF</button><button type="button" class="btn ghost" data-close="docDialog">ปิด</button></div><div id="paper"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body></html>

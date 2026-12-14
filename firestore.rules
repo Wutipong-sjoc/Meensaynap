@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(myProfilePath());
+    }
+
+    function activeUser() {
+      return hasProfile()
+        && get(myProfilePath()).data.active == true
+        && get(myProfilePath()).data.role in ['admin', 'user'];
+    }
+
+    function isAdmin() {
+      return activeUser() && get(myProfilePath()).data.role == 'admin';
+    }
+
+    function validNewUserProfile() {
+      return request.resource.data.keys().hasAll([
+          'displayName', 'email', 'role', 'active', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'role', 'active', 'createdAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'user'
+        && request.resource.data.active == false
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    // โปรไฟล์: อ่านของตัวเองได้, ADMIN อ่านรายชื่อทั้งหมดได้
+    match /users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      // สมัครได้เฉพาะโปรไฟล์ตัวเอง และต้องเริ่มเป็น user/inactive เท่านั้น
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && validNewUserProfile();
+
+      // ADMIN แก้ได้เฉพาะ role/active ของคนอื่น ป้องกันแก้สิทธิ์ตัวเอง
+      allow update: if isAdmin()
+        && userId != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['role', 'active'])
+        && request.resource.data.role in ['admin', 'user']
+        && request.resource.data.active is bool;
+
+      allow delete: if isAdmin() && userId != request.auth.uid;
+    }
+
+    // ข้อมูลงานร่วมกัน: ผู้ใช้ที่ active ทุกคนอ่าน/เพิ่ม/แก้ไข/ลบได้
+    match /jobs/{jobId} {
+      allow read, create, update, delete: if activeUser();
+    }
+
+    // ตั้งค่าร้าน: active user อ่านได้ แต่แก้ไขได้เฉพาะ ADMIN
+    match /settings/{document=**} {
+      allow read: if activeUser();
+      allow write: if isAdmin();
+    }
+
+    // ปฏิเสธทุก collection ที่ไม่ได้กำหนดสิทธิ์ไว้
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
